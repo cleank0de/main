@@ -2434,7 +2434,12 @@ def create_app() -> Flask:
                 nullifier_secret,
             )
         except (ValueError, RuntimeError) as exc:
-            return jsonify({"error": str(exc)}), 500
+            app.logger.error("Noir aggregate proof generation failed: %s", exc, exc_info=True)
+            return error_response(
+                code=INTERNAL_ERROR,
+                message="Noir aggregate proof generation failed",
+                status=500,
+            )
 
         return jsonify({"ok": True, "proof": proof})
 
